@@ -1,0 +1,97 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; }
+    .clip { position: absolute; }
+    /* Chat-Blase wie ein TikTok-Kommentar */
+    .chat { left: 120px; top: 1010px; }
+    .chat .b { display: flex; align-items: center; gap: 22px; background: #fff; border-radius: 34px; padding: 20px 34px 20px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); transform-origin: 20% 50%; }
+    .chat .av { width: 72px; height: 72px; border-radius: 50%; background: #fe2c55; color: #fff; font: 900 38px "Inter", sans-serif;
+      display: flex; align-items: center; justify-content: center; flex: none; }
+    .chat .nm { font: 700 30px "Inter", sans-serif; color: #6b6b6b; }
+    .chat .tx { font: 900 52px "Inter", sans-serif; color: #111; white-space: nowrap; }
+    /* Titel */
+    .title { left: 120px; width: 768px; text-align: center; font-family: "Archivo Black", sans-serif; text-transform: uppercase;
+      color: #fff; letter-spacing: -0.01em; text-shadow: 0 6px 0 #000, 0 0 18px rgba(0, 0, 0, 0.55); line-height: 1.02; }
+    .title .w { display: inline-block; margin: 0 0.13em; }
+    .title > div { display: table; margin: 0 auto 10px; background: rgba(12, 10, 24, 0.72); border-radius: 22px; padding: 6px 26px 10px; }
+    .gelb { color: #ffc93c; }
+    .t-big { font-size: 104px; }
+    .t-sub { font-size: 58px; }
+    .label { display: inline-block; text-transform: none; background: #fe2c55; color: #fff; font: 900 58px "Inter", sans-serif; padding: 14px 34px; border-radius: 18px; }
+  </style>
+  <div id="root" data-composition-id="texte" data-width="1080" data-height="1920">
+    <!-- 1 Hook: ein Wort im Chat -->
+    <div id="c-haus" class="clip chat" data-start="0" data-duration="2.3" data-track-index="0">
+      <div class="b"><div class="av">D</div><div><div class="nm">@du</div><div class="tx">Haus</div></div></div>
+    </div>
+    <!-- 2 Ein Wort. Ein Haus. -->
+    <div id="t-wort" class="clip title t-big" data-start="2.4" data-duration="3.15" data-track-index="1" style="top: 340px">
+      <div><span class="w">EIN</span> <span class="w">WORT.</span></div>
+      <div><span class="w">EIN</span> <span class="w gelb">HAUS.</span></div>
+    </div>
+    <div id="c-flagge" class="clip chat" data-start="5.7" data-duration="1.75" data-track-index="0">
+      <div class="b"><div class="av">D</div><div><div class="nm">@du</div><div class="tx">flagge deutschland</div></div></div>
+    </div>
+    <div id="c-drache" class="clip chat" data-start="7.55" data-duration="1.78" data-track-index="0">
+      <div class="b"><div class="av">D</div><div><div class="nm">@du</div><div class="tx">haustier drache</div></div></div>
+    </div>
+    <div id="c-zeig" class="clip chat" data-start="9.45" data-duration="1.6" data-track-index="0">
+      <div class="b"><div class="av">D</div><div><div class="nm">@du</div><div class="tx">zeig mein Haus</div></div></div>
+    </div>
+    <!-- 6 Die Zahl -->
+    <div id="t-zahl" class="clip title" data-start="13.2" data-duration="2.7" data-track-index="1" style="top: 360px">
+      <div class="t-big"><span class="w gelb">176</span> <span class="w">HÄUSER</span></div>
+      <div class="t-sub"><span class="w">ALLE</span> <span class="w">VOM</span> <span class="w">CHAT</span> <span class="w">GEBAUT</span></div>
+    </div>
+    <div id="t-rad" class="clip title t-big" data-start="16.0" data-duration="2.7" data-track-index="1" style="top: 340px">
+      <div><span class="w">SOGAR</span> <span class="w">EIN</span></div>
+      <div><span class="w gelb">RIESENRAD</span></div>
+    </div>
+    <div id="c-zoo" class="clip chat" data-start="18.85" data-duration="2.2" data-track-index="0">
+      <div class="b"><div class="av">D</div><div><div class="nm">@du</div><div class="tx">tierpark</div></div></div>
+    </div>
+    <div id="c-party" class="clip chat" data-start="21.2" data-duration="2.2" data-track-index="0">
+      <div class="b"><div class="av">D</div><div><div class="nm">@du</div><div class="tx">party</div></div></div>
+    </div>
+    <!-- Endkarte -->
+    <div id="e-name" class="clip title" data-start="23.9" data-duration="6.1" data-track-index="1" style="top: 470px">
+      <div style="font-size: 100px; white-space: nowrap" class="gelb"><span class="w">MEME</span> <span class="w">CITY</span></div>
+    </div>
+    <div id="e-cta" class="clip title t-sub" data-start="24.6" data-duration="5.4" data-track-index="2" style="top: 680px">
+      <div><span class="w">SCHREIB</span> <span class="w gelb">„HAUS“</span></div>
+      <div><span class="w">IM</span> <span class="w">LIVE</span></div>
+    </div>
+    <div id="e-handle" class="clip title" data-start="25.2" data-duration="4.8" data-track-index="0" style="top: 900px">
+      <span class="label" id="e-label">@memecitymc</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Chat-Blase: springt rein (Feder), verschwindet mit kurzem Blur
+    const pop = (id, start, end) => {
+      tl.fromTo(`#${id} .b`, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }, start + 0.02);
+      if (end !== undefined) tl.to(`#${id} .b`, { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power2.in" }, end - 0.17);
+    };
+    // Titel: Wort fuer Wort aus der Unschaerfe, danach steht er still
+    const words = (id, start, end) => {
+      tl.fromTo(`#${id} .w`, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power4.out" }, start + 0.03);
+      if (end !== undefined) tl.to(`#${id} .w`, { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power2.in" }, end - 0.17);
+    };
+    // Hook: Blase springt rein und fliegt dann durch die Kamera ins Bild
+    tl.fromTo("#c-haus .b", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }, 0);
+    tl.to("#c-haus .b", { scale: 7, opacity: 0, duration: 0.4, ease: "power3.in" }, 1.88);
+    words("t-wort", 2.4, 5.55);
+    pop("c-flagge", 5.7, 7.45);
+    pop("c-drache", 7.55, 9.33);
+    pop("c-zeig", 9.45, 11.05);
+    words("t-zahl", 13.2, 15.9);
+    words("t-rad", 16.0, 18.7);
+    pop("c-zoo", 18.85, 21.05);
+    pop("c-party", 21.2, 23.4);
+    words("e-name", 23.9);
+    words("e-cta", 24.6);
+    tl.fromTo("#e-label", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }, 25.22);
+    window.__timelines["texte"] = tl;
+  </script>
+</template>
