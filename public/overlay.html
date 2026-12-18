@@ -151,6 +151,7 @@
   #bubble { margin: 0 0 90px 10px; padding: 18px 26px; font-size: 32px; font-weight: 700; line-height: 1.2; max-width: 680px; opacity: 0; transform: scale(.9); transform-origin: left bottom; transition: all .25s; position: relative; background: #fff; color: #1b1240; border: none; }
   #bubble::before { content: ''; position: absolute; left: -18px; bottom: 26px; border: 12px solid transparent; border-right: 18px solid #fff; border-left: none; }
   #mayor.talking #bubble { opacity: 1; transform: none; }
+  #mayor.mic #bubble { opacity: 0 !important; }
   @keyframes hop { 50% { transform: translateY(-18px); } }
 
   /* ---------- Laufband ---------- */
@@ -774,6 +775,15 @@ function showAck(a) {
   setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 450); }, 7000);
 }
 
+// ---------- Larsens Mikro: die Figur spricht mit, wenn Larsen ins Mikro redet ----------
+let micOn = false;
+function micLevel(l) {
+  const m = $('mayor');
+  if (l.talking && !micOn) { micOn = true; m.classList.add('talking', 'mic'); if (!l.asMayor) $('mayorName').dataset.alt = $('mayorName').dataset.alt || $('mayorName').textContent; $('mayorName').textContent = 'Larsen'; }
+  if (!l.talking && micOn) { micOn = false; m.classList.remove('talking', 'mic', 'open'); if ($('mayorName').dataset.alt) $('mayorName').textContent = $('mayorName').dataset.alt; return; }
+  if (micOn) m.classList.toggle('open', l.open > 0.25);
+}
+
 // ---------- Buergermeister ----------
 let mouthTimer, poseTimer;
 function talk(on, text, silent) {
@@ -935,6 +945,7 @@ function connect() {
     else if (m.type === 'cars') showCars(m);
     else if (m.type === 'stay') showStay(m);
     else if (m.type === 'giftlist') showGiftList(m.items);
+    else if (m.type === 'mic') micLevel(m);
     else if (m.type === 'gta') gtaFx(m.phase);
     // Top-Unterstuetzer-Tafel abgeschaltet (zeigte Coins)
     else if (m.type === 'help') showHelp();

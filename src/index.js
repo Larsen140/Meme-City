@@ -14,6 +14,8 @@ import { TikTok } from './tiktok.js';
 import { CityLife } from './life.js';
 import { Music } from './music.js';
 import { adminRoutes } from './admin.js';
+import { Mic } from './mic.js';
+import { VoiceToMayor } from './voice2mayor.js';
 import { Action } from './action.js';
 import { GiftFx } from './giftfx.js';
 import { keepAwake } from './keepawake.js';
@@ -83,7 +85,7 @@ const music = new Music({
 const speakStart = speech.onStart, speakEnd = speech.onEnd;
 game.music = music;
 speech.onStart = (t) => { music.duck(true); speakStart(t); };
-speech.onEnd = (t) => { music.duck(false); speakEnd(t); };
+speech.onEnd = (t) => { speech.lastEnd = Date.now(); music.duck(false); speakEnd(t); };
 
 // Stimme NUR, wenn der Buergermeister direkt einem Zuschauer antwortet, der gerade geschrieben hat.
 // Alles andere (Ansagen, Danke, Events) erscheint nur als Sprechblase ohne Ton.
@@ -101,6 +103,10 @@ speech.say = (text, prio) => {
   silentTimer = setTimeout(() => broadcast({ type: 'speak', on: false }), 3500 + text.length * 45);
 };
 tiktok.onStatus = (s) => broadcast({ type: 'tiktok', status: s });
+// Larsens Mikro: die Figur im Overlay bewegt sich, wenn er spricht
+const mic = new Mic({ device: config.micDevice, threshold: config.micThreshold ?? -40, log, onLevel: (l) => broadcast({ type: 'mic', asMayor: !!config.micToMayor, ...l }) });
+// Larsens Saetze spricht der Buergermeister mit seiner Stimme nach (in LIVE Studio das echte Mikro stumm schalten)
+if (config.micToMayor) new VoiceToMayor({ minConfidence: config.micMinConfidence ?? 0.35, log, onText: (t) => { if (speech.speaking || Date.now() - (speech.lastEnd || 0) < 1500) return; game.duringChat(() => speech.say(t, true)); } }); // nicht sich selbst aus den Lautsprechern nachsprechen
 
 const VERSION = String(Date.now()); // aendert sich bei jedem Neustart -> Overlay laedt sich selbst neu
 wss.on('connection', (ws) => {
