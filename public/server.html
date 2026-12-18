@@ -5,103 +5,107 @@
 <title>Meme City – Mitspielen</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  /* Mitspiel-Overlay im Minecraft-Stil, 1080 x 1920, transparent.
-     Alles sitzt im oberen Band (y 250-800), damit das Spielbild in der Mitte frei bleibt. */
-  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; color: #fff;
-    font-family: 'Pixelify Sans', monospace; image-rendering: pixelated; }
+  /* Mitspiel-Overlay, 1080 x 1920, transparent. Ein klarer Block oben, Mitte bleibt frei fuers Spiel. */
+  :root { --gold: #ffd54a; --green: #5fe36b; --ink: #f4f4f4; --muted: #b9c0cf; --glass: rgba(12, 14, 22, 0.80); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; color: var(--ink);
+    font-family: 'Pixelify Sans', sans-serif; }
   * { box-sizing: border-box; }
 
-  /* Inventar-Fenster: hellgrau mit Kanten wie im Spiel */
-  .gui { position: absolute; background: #c6c6c6; border: 4px solid #000;
-    box-shadow: inset 6px 6px 0 #fff, inset -6px -6px 0 #555; }
-  .slot { background: #8b8b8b; box-shadow: inset 4px 4px 0 #373737, inset -4px -4px 0 #fff; }
+  #panel { position: absolute; top: 250px; left: 60px; width: 960px; background: var(--glass); border-radius: 28px;
+    overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  /* Gras-Kante oben wie ein Grasblock */
+  #panel::before { content: ''; display: block; height: 18px;
+    background: repeating-linear-gradient(90deg, #6fd14a 0 24px, #5bb83a 24px 48px, #7fdd55 48px 72px, #4fa532 72px 96px); }
+  .top { display: flex; align-items: center; gap: 26px; padding: 26px 34px 10px; }
 
-  #card { top: 250px; left: 60px; width: 960px; height: 360px; padding: 26px 30px; }
-  #card .head { display: flex; justify-content: space-between; align-items: center; }
-  #card .t { font-family: 'Press Start 2P'; font-size: 26px; color: #3f3f3f; }
-  #status { display: flex; align-items: center; gap: 12px; font-family: 'Press Start 2P'; font-size: 22px; color: #3f3f3f; }
-  #status .dot { width: 22px; height: 22px; background: #555; border: 3px solid #000; }
-  #status.on .dot { background: #55ff55; } #status.off .dot { background: #ff5555; }
+  /* kleiner Grasblock */
+  .block { width: 92px; height: 92px; flex: none; image-rendering: pixelated; border: 4px solid #000;
+    background:
+      linear-gradient(#6fd14a 0 32%, transparent 32%),
+      repeating-linear-gradient(90deg, #8b5a2b 0 16px, #7a4e27 16px 32px, #9a6a3a 32px 48px),
+      #8b5a2b; box-shadow: inset 0 -10px 0 rgba(0,0,0,.18); }
 
-  /* Adressfeld wie ein Textfeld im Mehrspieler-Menue, mit Verzauberungs-Glanz */
-  #addr { position: relative; margin-top: 18px; height: 112px; background: #000; border: 4px solid #a0a0a0;
-    display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  #addr .ip { font-family: 'Press Start 2P'; font-size: 44px; color: #ffff55; text-shadow: 4px 4px 0 #3f3f00; white-space: nowrap; }
-  #addr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(170, 80, 255, .35) 50%, transparent 65%);
-    transform: translateX(-100%); animation: glint 3.2s ease-in-out infinite; }
-  @keyframes glint { 0%, 30% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
+  .title { flex: 1; min-width: 0; }
+  .title h1 { margin: 0; font-family: 'Press Start 2P'; font-size: 50px; line-height: 1.1; color: var(--gold);
+    text-shadow: 0 5px 0 #8a6a12; letter-spacing: 1px; }
+  .title p { margin: 8px 0 0; font-size: 28px; color: var(--muted); font-weight: 500; }
 
-  #card .row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
-  #card .ver { font-size: 30px; font-weight: 700; color: #3f3f3f; }
-  .slots { display: flex; gap: 10px; }
-  .slots .slot { width: 84px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .slots .slot span { font-size: 34px; line-height: 1; }
-  .slots .slot small { font-size: 15px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; margin-top: 4px; }
+  .live { flex: none; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.08); border-radius: 99px; padding: 12px 22px;
+    font-family: 'Press Start 2P'; font-size: 22px; }
+  .live .dot { width: 18px; height: 18px; border-radius: 50%; background: #777; }
+  .live.on .dot { background: var(--green); animation: ping 1.8s infinite; }
+  .live.off .dot { background: #ff5d5d; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(95,227,107,.7); } 70% { box-shadow: 0 0 0 14px rgba(95,227,107,0); } 100% { box-shadow: 0 0 0 0 rgba(95,227,107,0); } }
 
-  /* So geht's: eine Zeile */
-  #how { position: absolute; top: 630px; left: 60px; width: 960px; text-align: center; background: rgba(0,0,0,.6);
-    padding: 14px 10px; font-size: 32px; font-weight: 700; }
-  #how b { color: #55ff55; } #how i { font-style: normal; color: #aaa; margin: 0 10px; }
+  /* Adresse: das Wichtigste, gross und klar */
+  .addr { position: relative; margin: 18px 34px 0; display: flex; align-items: center; gap: 20px; background: #000; border-radius: 18px;
+    padding: 22px 26px; overflow: hidden; border: 3px solid rgba(255,213,74,.55); }
+  .addr .tag { font-family: 'Press Start 2P'; font-size: 18px; color: #000; background: var(--gold); border-radius: 8px; padding: 8px 10px; flex: none; }
+  .addr .ip { font-family: 'Press Start 2P'; font-size: 38px; color: #fff; white-space: nowrap; }
+  .addr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%);
+    transform: translateX(-100%); animation: glint 3.6s ease-in-out infinite; }
+  @keyframes glint { 0%, 35% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
 
-  /* Wer ist online */
-  #online { position: absolute; top: 720px; left: 60px; width: 560px; }
-  #online .line { display: inline-block; background: rgba(0,0,0,.55); padding: 4px 14px; font-size: 28px; margin: 0 6px 6px 0; }
-  #online .y { color: #ffff55; }
+  .meta { display: flex; justify-content: space-between; align-items: center; padding: 16px 34px 26px; font-size: 27px; color: var(--muted); }
+  .meta b { color: var(--ink); }
+  #tip { color: var(--green); font-weight: 700; transition: opacity .35s; }
+
+  /* Spieler online */
+  #online { position: absolute; top: 700px; left: 60px; width: 520px; display: flex; flex-wrap: wrap; gap: 8px; }
+  #online span { background: rgba(12,14,22,.7); border-radius: 99px; padding: 6px 16px; font-size: 26px; }
+  #online span::before { content: '● '; color: var(--green); }
 
   /* Fortschritt-Toast wie im Spiel, wenn jemand neu joint */
-  #toast { position: absolute; top: 720px; right: 60px; width: 420px; height: 110px; display: flex; align-items: center; gap: 16px; padding: 0 18px;
-    background: #212121; border: 4px solid #000; box-shadow: inset 4px 4px 0 #555, inset -4px -4px 0 #111;
-    transform: translateX(520px); transition: transform .45s cubic-bezier(.2, 1.3, .4, 1); }
+  #toast { position: absolute; top: 700px; right: 60px; width: 420px; display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+    background: #1c1c1c; border: 3px solid #000; box-shadow: inset 3px 3px 0 #4a4a4a, inset -3px -3px 0 #0e0e0e, 0 10px 30px rgba(0,0,0,.5);
+    transform: translateX(560px); transition: transform .5s cubic-bezier(.2, 1.3, .4, 1); }
   #toast.show { transform: none; }
-  #toast .ic { width: 64px; height: 64px; flex: none; background: linear-gradient(#5d9c32 0 30%, #8b5a2b 30%); border: 3px solid #000; }
-  #toast .a { font-size: 26px; color: #ffff55; font-weight: 700; }
-  #toast .b { font-size: 28px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+  #toast .ic { width: 60px; height: 60px; flex: none; background: linear-gradient(#6fd14a 0 30%, #8b5a2b 30%); border: 3px solid #000; }
+  #toast .a { font-size: 24px; color: #ffff55; font-weight: 700; }
+  #toast .b { font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
 </style>
 </head>
 <body>
-  <div id="card" class="gui">
-    <div class="head">
-      <div class="t">SPIEL MIT UNS!</div>
-      <div id="status"><span class="dot"></span><span id="cnt">–/20</span></div>
+  <div id="panel">
+    <div class="top">
+      <div class="block"></div>
+      <div class="title"><h1>MEMEcity</h1><p>CityBuild · Plots · Farmwelt · Economy</p></div>
+      <div class="live" id="live"><span class="dot"></span><span id="cnt">–/20</span></div>
     </div>
-    <div id="addr"><div class="ip">MEMEcity.aternos.me</div></div>
-    <div class="row">
-      <div class="ver">Java 1.15.2 bis 1.20.4</div>
-      <div class="slots">
-        <div class="slot"><span>🏙️</span><small>City</small></div>
-        <div class="slot"><span>🧱</span><small>Plots</small></div>
-        <div class="slot"><span>⛏️</span><small>Farm</small></div>
-        <div class="slot"><span>💰</span><small>Shop</small></div>
-      </div>
-    </div>
+    <div class="addr"><span class="tag">IP</span><span class="ip">MEMEcity.aternos.me</span></div>
+    <div class="meta"><span>Java <b>1.15.2 – 1.20.4</b></span><span id="tip">Mehrspieler › Server hinzufügen</span></div>
   </div>
-
-  <div id="how"><b>Mehrspieler</b><i>›</i><b>Server hinzufügen</b><i>›</i><b>Adresse eintippen</b></div>
-
   <div id="online"></div>
   <div id="toast"><div class="ic"></div><div><div class="a">Neuer Spieler!</div><div class="b" id="tname"></div></div></div>
 
 <script>
 const HOST = 'memecity.aternos.me';
+const TIPS = ['Mehrspieler › Server hinzufügen', 'Eigenes Plot: /plots', 'Geld farmen: /farmwelt', 'Einkaufen: /shop', 'Kisten öffnen: /kisten'];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let tipN = 0;
+setInterval(() => {
+  const el = document.getElementById('tip'); el.style.opacity = 0;
+  setTimeout(() => { tipN = (tipN + 1) % TIPS.length; el.textContent = TIPS[tipN]; el.style.opacity = 1; }, 350);
+}, 4500);
+
 let known = null, toastTimer;
 function toast(name) {
-  const t = document.getElementById('toast');
   document.getElementById('tname').textContent = name + ' ist beigetreten';
-  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+  const t = document.getElementById('toast'); t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
 }
 async function check() {
-  const st = document.getElementById('status'), on = document.getElementById('online');
+  const live = document.getElementById('live');
   try {
     const s = await (await fetch('https://api.mcstatus.io/v2/status/java/' + HOST, { cache: 'no-store' })).json();
     const sleeping = !s.online || /offline|sleep/i.test((s.version?.name_clean || '') + ' ' + (s.motd?.clean || ''));
-    st.className = sleeping ? 'off' : 'on';
+    live.className = 'live ' + (sleeping ? 'off' : 'on');
+    document.getElementById('cnt').textContent = sleeping ? 'startet' : `${s.players?.online ?? 0}/${s.players?.max ?? 20}`;
     const names = sleeping ? [] : (s.players?.list || []).map((p) => p.name_clean || p.name_raw);
-    document.getElementById('cnt').textContent = sleeping ? 'startet …' : `${s.players?.online ?? 0}/${s.players?.max ?? 20}`;
-    on.innerHTML = names.slice(0, 8).map((n) => `<span class="line"><span class="y">${esc(n)}</span></span>`).join('');
+    document.getElementById('online').innerHTML = names.slice(0, 10).map((n) => `<span>${esc(n)}</span>`).join('');
     if (known) for (const n of names) if (!known.has(n)) { toast(n); break; }
     known = new Set(names);
-  } catch { st.className = ''; document.getElementById('cnt').textContent = '…'; }
+  } catch { live.className = 'live'; }
 }
 check(); setInterval(check, 20000);
 </script>
