@@ -3,69 +3,109 @@
 <head>
 <meta charset="utf-8">
 <title>Meme City – Mitspielen</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  /* Overlay fuer den Mitspiel-Stream auf dem Aternos-Server (1080 x 1920, transparent) */
-  :root { --gold: #ffc93c; --pink: #ff3d7f; --mint: #3df5b0; --ink: #0b1020; --panel: rgba(12, 14, 32, 0.86); }
-  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Baloo 2', sans-serif; color: #fff; }
-  .panel { position: absolute; background: var(--panel); border: 3px solid rgba(255,255,255,.12); border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-  #join { left: 40px; right: 40px; top: 300px; padding: 18px 26px 22px; text-align: center; border-color: var(--mint); }
-  #join .t { font-size: 38px; font-weight: 800; color: var(--mint); letter-spacing: 2px; }
-  #join .ip { font-size: 76px; font-weight: 800; color: var(--gold); line-height: 1.05; margin: 4px 0 6px; text-shadow: 0 4px 0 #000; }
-  #join .ver { display: inline-block; font-size: 30px; font-weight: 800; background: rgba(255,255,255,.12); border-radius: 14px; padding: 2px 16px; }
-  #how { left: 40px; width: 470px; top: 560px; padding: 16px 22px; }
-  #how .t { font-size: 28px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
-  #how ol { margin: 0; padding-left: 34px; font-size: 26px; font-weight: 600; line-height: 1.35; }
-  #status { right: 40px; width: 430px; top: 560px; padding: 16px 22px; }
-  #status .t { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 800; }
-  #status .dot { width: 18px; height: 18px; border-radius: 50%; background: #888; }
-  #status.on .dot { background: var(--mint); box-shadow: 0 0 12px var(--mint); }
-  #status.off .dot { background: var(--pink); }
-  #status .n { font-size: 56px; font-weight: 800; color: var(--gold); line-height: 1; margin: 6px 0 4px; }
-  #status .n small { font-size: 28px; color: #cfd3ff; }
-  #status ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 24px; font-weight: 600; max-height: 180px; overflow: hidden; }
-  #status li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #status li::before { content: '▸ '; color: var(--mint); }
+  /* Mitspiel-Overlay im Minecraft-Stil (1080 x 1920, transparent) */
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; color: #fff;
+    font-family: 'Pixelify Sans', monospace; -webkit-font-smoothing: none; image-rendering: pixelated; }
+  * { box-sizing: border-box; }
+
+  /* Titel wie das Minecraft-Logo: steinerne Klötzchenschrift mit harter Kante */
+  #title { position: absolute; top: 290px; left: 0; right: 0; text-align: center; }
+  #title .l1 { font-family: 'Press Start 2P'; font-size: 62px; color: #e0e0e0; letter-spacing: 2px;
+    text-shadow: 4px 4px 0 #5a5a5a, 8px 8px 0 #2b2b2b, 0 0 2px #000; }
+  #title .splash { display: inline-block; font-family: 'Press Start 2P'; font-size: 26px; color: #ffff55; text-shadow: 3px 3px 0 #3f3f00;
+    transform: rotate(-12deg); margin-top: 6px; animation: splash 0.9s ease-in-out infinite alternate; }
+  @keyframes splash { from { transform: rotate(-12deg) scale(1); } to { transform: rotate(-12deg) scale(1.08); } }
+
+  /* Server-Eintrag wie im Mehrspieler-Menue */
+  #entry { position: absolute; top: 470px; left: 60px; right: 60px; height: 150px; display: flex; gap: 22px; align-items: center;
+    background: rgba(0,0,0,.72); border: 4px solid #808080; outline: 4px solid #000; padding: 14px 20px; }
+  #icon { width: 116px; height: 116px; flex: none; position: relative; image-rendering: pixelated;
+    background:
+      linear-gradient(#5d9c32 0 30%, transparent 30%),
+      repeating-linear-gradient(90deg, #79c05a 0 13%, #5d9c32 13% 25%, #6aaa45 25% 38%),
+      #8b5a2b; }
+  #icon::after { content: ''; position: absolute; inset: 30% 0 0 0;
+    background: repeating-linear-gradient(90deg, #8b5a2b 0 12%, #6b4423 12% 25%, #9a6a3a 25% 37%, #7a4e27 37% 50%),
+      repeating-linear-gradient(0deg, transparent 0 25%, rgba(0,0,0,.12) 25% 50%); background-blend-mode: multiply; }
+  #icon::before { content: ''; position: absolute; left: 0; right: 0; top: 28%; height: 10%; z-index: 1;
+    background: repeating-linear-gradient(90deg, #5d9c32 0 12%, transparent 12% 20%, #5d9c32 20% 30%, transparent 30% 38%); }
+  #entry .mid { flex: 1; min-width: 0; }
+  #entry .name { font-size: 46px; font-weight: 700; line-height: 1; }
+  #entry .motd { font-size: 29px; line-height: 1.15; margin-top: 6px; color: #aaa; white-space: nowrap; overflow: hidden; }
+  #entry .right { text-align: right; flex: none; }
+  #entry .cnt { font-size: 34px; color: #aaa; font-weight: 700; }
+  #bars { display: inline-flex; gap: 4px; align-items: flex-end; height: 30px; margin-bottom: 6px; }
+  #bars i { width: 8px; background: #555; display: block; } #bars i:nth-child(1){height:20%} #bars i:nth-child(2){height:40%} #bars i:nth-child(3){height:60%} #bars i:nth-child(4){height:80%} #bars i:nth-child(5){height:100%}
+  #entry.on #bars i { background: #55ff55; }
+  #entry.off #bars i:nth-child(1) { background: #ff5555; }
+
+  /* Adresse auf einem Holzschild */
+  #sign { position: absolute; top: 650px; left: 50%; transform: translateX(-50%); padding: 18px 34px 20px; text-align: center;
+    background: repeating-linear-gradient(0deg, #a0763b 0 18px, #9a6f35 18px 20px, #b4884a 20px 38px, #94692f 38px 40px);
+    border: 6px solid #5e4120; box-shadow: 0 0 0 4px #000, 8px 8px 0 4px rgba(0,0,0,.35); }
+  #sign .k { font-family: 'Press Start 2P'; font-size: 20px; color: #3b2510; }
+  #sign .ip { font-family: 'Press Start 2P'; font-size: 40px; color: #1c1206; margin-top: 12px; white-space: nowrap; }
+  #sign .ver { font-size: 28px; color: #3b2510; font-weight: 700; margin-top: 8px; }
+
+  /* Anleitung als Minecraft-Knöpfe */
+  #how { position: absolute; top: 880px; left: 60px; width: 520px; }
+  .btn { position: relative; height: 70px; margin-bottom: 14px; display: flex; align-items: center; gap: 16px; padding: 0 20px;
+    background: #6f6f6f; border: 4px solid #000; box-shadow: inset 4px 4px 0 #a8a8a8, inset -4px -4px 0 #3c3c3c;
+    font-size: 32px; font-weight: 700; color: #e0e0e0; text-shadow: 3px 3px 0 #383838; }
+  .btn b { font-family: 'Press Start 2P'; font-size: 22px; color: #ffff55; }
+
+  /* Chat mit Spielern, die online sind */
+  #chat { position: absolute; top: 880px; right: 60px; width: 380px; }
+  #chat .h { font-family: 'Press Start 2P'; font-size: 18px; color: #ffff55; text-shadow: 2px 2px 0 #3f3f00; margin-bottom: 10px; }
+  #chat .line { background: rgba(0,0,0,.55); padding: 4px 12px; font-size: 30px; font-weight: 500; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chat .line .y { color: #ffff55; } #chat .line .g { color: #aaa; }
 </style>
 </head>
 <body>
-  <div id="join" class="panel">
-    <div class="t">⛏️ SPIEL MIT UNS!</div>
-    <div class="ip" id="ip">MEMEcity.aternos.me</div>
-    <span class="ver" id="ver">Minecraft Java 1.15.2 und neuer</span>
+  <div id="title"><div class="l1">SPIEL MIT!</div><div class="splash">Jetzt joinen!</div></div>
+
+  <div id="entry">
+    <div id="icon"></div>
+    <div class="mid"><div class="name">MEMEcity</div><div class="motd" id="motd">CityBuild · Plots · Farmwelt · Economy</div></div>
+    <div class="right"><div id="bars"><i></i><i></i><i></i><i></i><i></i></div><div class="cnt" id="cnt">–/20</div></div>
   </div>
-  <div id="how" class="panel">
-    <div class="t">SO KOMMST DU REIN</div>
-    <ol>
-      <li>Minecraft Java starten</li>
-      <li>Mehrspieler → Server hinzufügen</li>
-      <li>Adresse oben eintippen</li>
-      <li>Beitreten – wir warten!</li>
-    </ol>
+
+  <div id="sign">
+    <div class="k">SERVER-ADRESSE</div>
+    <div class="ip">MEMEcity.aternos.me</div>
+    <div class="ver">Java 1.15.2 und neuer</div>
   </div>
-  <div id="status" class="panel">
-    <div class="t"><span class="dot"></span><span id="stt">Server wird geprüft …</span></div>
-    <div class="n" id="num">– <small>online</small></div>
-    <ul id="list"></ul>
+
+  <div id="how">
+    <div class="btn"><b>1</b>Minecraft Java starten</div>
+    <div class="btn"><b>2</b>Mehrspieler</div>
+    <div class="btn"><b>3</b>Server hinzufügen</div>
+    <div class="btn"><b>4</b>Adresse eintippen &amp; los!</div>
   </div>
+
+  <div id="chat"><div class="h">ONLINE</div><div id="lines"><div class="line"><span class="g">Server wird geprüft …</span></div></div></div>
+
 <script>
 const HOST = 'memecity.aternos.me';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function check() {
-  const el = document.getElementById('status');
+  const entry = document.getElementById('entry'), lines = document.getElementById('lines');
   try {
-    const r = await fetch('https://api.mcstatus.io/v2/status/java/' + HOST, { cache: 'no-store' });
-    const s = await r.json();
-    // Aternos meldet sich auch im Schlaf als "online", dann aber mit Version/Motd "Offline"
-    const sleeping = !s.online || /offline|schläft|sleep/i.test((s.version?.name_clean || '') + ' ' + (s.motd?.clean || ''));
-    el.className = 'panel ' + (sleeping ? 'off' : 'on');
-    document.getElementById('stt').textContent = sleeping ? 'Server startet gleich …' : 'Server ist online';
-    const on = sleeping ? 0 : (s.players?.online ?? 0), max = s.players?.max ?? 0;
-    document.getElementById('num').innerHTML = `${on} <small>/ ${max || '–'} online</small>`;
-    document.getElementById('list').innerHTML = (sleeping ? [] : (s.players?.list || [])).slice(0, 6).map((p) => `<li>${esc(p.name_clean || p.name_raw)}</li>`).join('');
+    const s = await (await fetch('https://api.mcstatus.io/v2/status/java/' + HOST, { cache: 'no-store' })).json();
+    const sleeping = !s.online || /offline|sleep/i.test((s.version?.name_clean || '') + ' ' + (s.motd?.clean || ''));
+    entry.className = sleeping ? 'off' : 'on';
+    if (!sleeping && s.motd?.html) document.getElementById('motd').innerHTML = s.motd.html.split('\n')[0];
+    const on = sleeping ? 0 : (s.players?.online ?? 0);
+    document.getElementById('cnt').textContent = `${on}/${s.players?.max ?? 20}`;
+    const names = sleeping ? [] : (s.players?.list || []).map((p) => p.name_clean || p.name_raw);
+    lines.innerHTML = sleeping ? '<div class="line"><span class="g">Server startet gleich …</span></div>'
+      : names.length ? names.slice(0, 7).map((n) => `<div class="line"><span class="y">${esc(n)}</span> ist dabei</div>`).join('')
+      : '<div class="line"><span class="g">Noch frei – sei der Erste!</span></div>';
   } catch {
-    el.className = 'panel';
-    document.getElementById('stt').textContent = 'Status gerade nicht abrufbar';
+    entry.className = '';
+    lines.innerHTML = '<div class="line"><span class="g">Status gerade nicht abrufbar</span></div>';
   }
 }
 check(); setInterval(check, 30000);
