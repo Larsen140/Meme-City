@@ -20,7 +20,8 @@ export function adminRoutes(app, { game, builder, speech, broadcast, mc, music, 
   const act = game.action;
 
   // ---------- Buergermeister & Overlay ----------
-  A('say', (b) => { speech.say(String(b.text || '').slice(0, 400), true); });
+  // Larsens eigene Saetze spricht der Buergermeister immer laut (wie eine Antwort im Chat)
+  A('say', (b) => { game.duringChat(() => speech.say(String(b.text || '').slice(0, 400), true)); });
   A('banner', (b) => { broadcast({ type: 'banner', title: String(b.title || ''), text: String(b.text || ''), big: !!b.big }); });
   A('ticker', (b) => { broadcast({ type: 'ticker', text: String(b.text || ''), highlight: true }); });
   A('confetti', () => { broadcast({ type: 'confetti', amount: 200 }); });

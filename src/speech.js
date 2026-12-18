@@ -76,9 +76,9 @@ export class Speech {
     const out = path.join(this.dir, String(this.counter++ % 20));
     fs.mkdirSync(out, { recursive: true });
     try {
-      const client = await this.tts();
+      // auch der Verbindungsaufbau bekommt eine Zeitgrenze (hing sonst ewig, und der Buergermeister blieb stumm)
       const res = await Promise.race([
-        client.toFile(out, text.replace(/[<>&]/g, ' '), this.prosody),
+        this.tts().then((client) => client.toFile(out, text.replace(/[<>&]/g, ' '), this.prosody)),
         new Promise((_, rej) => setTimeout(() => rej(new Error('Zeitüberschreitung')), 8000)),
       ]);
       return path.resolve(res.audioFilePath);
