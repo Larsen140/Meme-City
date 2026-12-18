@@ -5,110 +5,105 @@
 <title>Meme City – Mitspielen</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  /* Mitspiel-Overlay im Minecraft-Stil (1080 x 1920, transparent) */
+  /* Mitspiel-Overlay im Minecraft-Stil, 1080 x 1920, transparent.
+     Alles sitzt im oberen Band (y 250-800), damit das Spielbild in der Mitte frei bleibt. */
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; color: #fff;
-    font-family: 'Pixelify Sans', monospace; -webkit-font-smoothing: none; image-rendering: pixelated; }
+    font-family: 'Pixelify Sans', monospace; image-rendering: pixelated; }
   * { box-sizing: border-box; }
 
-  /* Titel wie das Minecraft-Logo: steinerne Klötzchenschrift mit harter Kante */
-  #title { position: absolute; top: 290px; left: 0; right: 0; text-align: center; }
-  #title .l1 { font-family: 'Press Start 2P'; font-size: 62px; color: #e0e0e0; letter-spacing: 2px;
-    text-shadow: 4px 4px 0 #5a5a5a, 8px 8px 0 #2b2b2b, 0 0 2px #000; }
-  #title .splash { display: inline-block; font-family: 'Press Start 2P'; font-size: 26px; color: #ffff55; text-shadow: 3px 3px 0 #3f3f00;
-    transform: rotate(-12deg); margin-top: 6px; animation: splash 0.9s ease-in-out infinite alternate; }
-  @keyframes splash { from { transform: rotate(-12deg) scale(1); } to { transform: rotate(-12deg) scale(1.08); } }
+  /* Inventar-Fenster: hellgrau mit Kanten wie im Spiel */
+  .gui { position: absolute; background: #c6c6c6; border: 4px solid #000;
+    box-shadow: inset 6px 6px 0 #fff, inset -6px -6px 0 #555; }
+  .slot { background: #8b8b8b; box-shadow: inset 4px 4px 0 #373737, inset -4px -4px 0 #fff; }
 
-  /* Server-Eintrag wie im Mehrspieler-Menue */
-  #entry { position: absolute; top: 470px; left: 60px; right: 60px; height: 150px; display: flex; gap: 22px; align-items: center;
-    background: rgba(0,0,0,.72); border: 4px solid #808080; outline: 4px solid #000; padding: 14px 20px; }
-  #icon { width: 116px; height: 116px; flex: none; position: relative; image-rendering: pixelated;
-    background:
-      linear-gradient(#5d9c32 0 30%, transparent 30%),
-      repeating-linear-gradient(90deg, #79c05a 0 13%, #5d9c32 13% 25%, #6aaa45 25% 38%),
-      #8b5a2b; }
-  #icon::after { content: ''; position: absolute; inset: 30% 0 0 0;
-    background: repeating-linear-gradient(90deg, #8b5a2b 0 12%, #6b4423 12% 25%, #9a6a3a 25% 37%, #7a4e27 37% 50%),
-      repeating-linear-gradient(0deg, transparent 0 25%, rgba(0,0,0,.12) 25% 50%); background-blend-mode: multiply; }
-  #icon::before { content: ''; position: absolute; left: 0; right: 0; top: 28%; height: 10%; z-index: 1;
-    background: repeating-linear-gradient(90deg, #5d9c32 0 12%, transparent 12% 20%, #5d9c32 20% 30%, transparent 30% 38%); }
-  #entry .mid { flex: 1; min-width: 0; }
-  #entry .name { font-size: 46px; font-weight: 700; line-height: 1; }
-  #entry .motd { font-size: 29px; line-height: 1.15; margin-top: 6px; color: #aaa; white-space: nowrap; overflow: hidden; }
-  #entry .right { text-align: right; flex: none; }
-  #entry .cnt { font-size: 34px; color: #aaa; font-weight: 700; }
-  #bars { display: inline-flex; gap: 4px; align-items: flex-end; height: 30px; margin-bottom: 6px; }
-  #bars i { width: 8px; background: #555; display: block; } #bars i:nth-child(1){height:20%} #bars i:nth-child(2){height:40%} #bars i:nth-child(3){height:60%} #bars i:nth-child(4){height:80%} #bars i:nth-child(5){height:100%}
-  #entry.on #bars i { background: #55ff55; }
-  #entry.off #bars i:nth-child(1) { background: #ff5555; }
+  #card { top: 250px; left: 60px; width: 960px; height: 360px; padding: 26px 30px; }
+  #card .head { display: flex; justify-content: space-between; align-items: center; }
+  #card .t { font-family: 'Press Start 2P'; font-size: 26px; color: #3f3f3f; }
+  #status { display: flex; align-items: center; gap: 12px; font-family: 'Press Start 2P'; font-size: 22px; color: #3f3f3f; }
+  #status .dot { width: 22px; height: 22px; background: #555; border: 3px solid #000; }
+  #status.on .dot { background: #55ff55; } #status.off .dot { background: #ff5555; }
 
-  /* Adresse auf einem Holzschild */
-  #sign { position: absolute; top: 650px; left: 50%; transform: translateX(-50%); padding: 18px 34px 20px; text-align: center;
-    background: repeating-linear-gradient(0deg, #a0763b 0 18px, #9a6f35 18px 20px, #b4884a 20px 38px, #94692f 38px 40px);
-    border: 6px solid #5e4120; box-shadow: 0 0 0 4px #000, 8px 8px 0 4px rgba(0,0,0,.35); }
-  #sign .k { font-family: 'Press Start 2P'; font-size: 20px; color: #3b2510; }
-  #sign .ip { font-family: 'Press Start 2P'; font-size: 40px; color: #1c1206; margin-top: 12px; white-space: nowrap; }
-  #sign .ver { font-size: 28px; color: #3b2510; font-weight: 700; margin-top: 8px; }
+  /* Adressfeld wie ein Textfeld im Mehrspieler-Menue, mit Verzauberungs-Glanz */
+  #addr { position: relative; margin-top: 18px; height: 112px; background: #000; border: 4px solid #a0a0a0;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #addr .ip { font-family: 'Press Start 2P'; font-size: 44px; color: #ffff55; text-shadow: 4px 4px 0 #3f3f00; white-space: nowrap; }
+  #addr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(170, 80, 255, .35) 50%, transparent 65%);
+    transform: translateX(-100%); animation: glint 3.2s ease-in-out infinite; }
+  @keyframes glint { 0%, 30% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
 
-  /* Anleitung als Minecraft-Knöpfe */
-  #how { position: absolute; top: 880px; left: 60px; width: 520px; }
-  .btn { position: relative; height: 70px; margin-bottom: 14px; display: flex; align-items: center; gap: 16px; padding: 0 20px;
-    background: #6f6f6f; border: 4px solid #000; box-shadow: inset 4px 4px 0 #a8a8a8, inset -4px -4px 0 #3c3c3c;
-    font-size: 32px; font-weight: 700; color: #e0e0e0; text-shadow: 3px 3px 0 #383838; }
-  .btn b { font-family: 'Press Start 2P'; font-size: 22px; color: #ffff55; }
+  #card .row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  #card .ver { font-size: 30px; font-weight: 700; color: #3f3f3f; }
+  .slots { display: flex; gap: 10px; }
+  .slots .slot { width: 84px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .slots .slot span { font-size: 34px; line-height: 1; }
+  .slots .slot small { font-size: 15px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; margin-top: 4px; }
 
-  /* Chat mit Spielern, die online sind */
-  #chat { position: absolute; top: 880px; right: 60px; width: 380px; }
-  #chat .h { font-family: 'Press Start 2P'; font-size: 18px; color: #ffff55; text-shadow: 2px 2px 0 #3f3f00; margin-bottom: 10px; }
-  #chat .line { background: rgba(0,0,0,.55); padding: 4px 12px; font-size: 30px; font-weight: 500; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #chat .line .y { color: #ffff55; } #chat .line .g { color: #aaa; }
+  /* So geht's: eine Zeile */
+  #how { position: absolute; top: 630px; left: 60px; width: 960px; text-align: center; background: rgba(0,0,0,.6);
+    padding: 14px 10px; font-size: 32px; font-weight: 700; }
+  #how b { color: #55ff55; } #how i { font-style: normal; color: #aaa; margin: 0 10px; }
+
+  /* Wer ist online */
+  #online { position: absolute; top: 720px; left: 60px; width: 560px; }
+  #online .line { display: inline-block; background: rgba(0,0,0,.55); padding: 4px 14px; font-size: 28px; margin: 0 6px 6px 0; }
+  #online .y { color: #ffff55; }
+
+  /* Fortschritt-Toast wie im Spiel, wenn jemand neu joint */
+  #toast { position: absolute; top: 720px; right: 60px; width: 420px; height: 110px; display: flex; align-items: center; gap: 16px; padding: 0 18px;
+    background: #212121; border: 4px solid #000; box-shadow: inset 4px 4px 0 #555, inset -4px -4px 0 #111;
+    transform: translateX(520px); transition: transform .45s cubic-bezier(.2, 1.3, .4, 1); }
+  #toast.show { transform: none; }
+  #toast .ic { width: 64px; height: 64px; flex: none; background: linear-gradient(#5d9c32 0 30%, #8b5a2b 30%); border: 3px solid #000; }
+  #toast .a { font-size: 26px; color: #ffff55; font-weight: 700; }
+  #toast .b { font-size: 28px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
 </style>
 </head>
 <body>
-  <div id="title"><div class="l1">SPIEL MIT!</div><div class="splash">Jetzt joinen!</div></div>
-
-  <div id="entry">
-    <div id="icon"></div>
-    <div class="mid"><div class="name">MEMEcity</div><div class="motd" id="motd">CityBuild · Plots · Farmwelt · Economy</div></div>
-    <div class="right"><div id="bars"><i></i><i></i><i></i><i></i><i></i></div><div class="cnt" id="cnt">–/20</div></div>
+  <div id="card" class="gui">
+    <div class="head">
+      <div class="t">SPIEL MIT UNS!</div>
+      <div id="status"><span class="dot"></span><span id="cnt">–/20</span></div>
+    </div>
+    <div id="addr"><div class="ip">MEMEcity.aternos.me</div></div>
+    <div class="row">
+      <div class="ver">Java 1.15.2 und neuer</div>
+      <div class="slots">
+        <div class="slot"><span>🏙️</span><small>City</small></div>
+        <div class="slot"><span>🧱</span><small>Plots</small></div>
+        <div class="slot"><span>⛏️</span><small>Farm</small></div>
+        <div class="slot"><span>💰</span><small>Shop</small></div>
+      </div>
+    </div>
   </div>
 
-  <div id="sign">
-    <div class="k">SERVER-ADRESSE</div>
-    <div class="ip">MEMEcity.aternos.me</div>
-    <div class="ver">Java 1.15.2 und neuer</div>
-  </div>
+  <div id="how"><b>Mehrspieler</b><i>›</i><b>Server hinzufügen</b><i>›</i><b>Adresse eintippen</b></div>
 
-  <div id="how">
-    <div class="btn"><b>1</b>Minecraft Java starten</div>
-    <div class="btn"><b>2</b>Mehrspieler</div>
-    <div class="btn"><b>3</b>Server hinzufügen</div>
-    <div class="btn"><b>4</b>Adresse eintippen &amp; los!</div>
-  </div>
-
-  <div id="chat"><div class="h">ONLINE</div><div id="lines"><div class="line"><span class="g">Server wird geprüft …</span></div></div></div>
+  <div id="online"></div>
+  <div id="toast"><div class="ic"></div><div><div class="a">Neuer Spieler!</div><div class="b" id="tname"></div></div></div>
 
 <script>
 const HOST = 'memecity.aternos.me';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let known = null, toastTimer;
+function toast(name) {
+  const t = document.getElementById('toast');
+  document.getElementById('tname').textContent = name + ' ist beigetreten';
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+}
 async function check() {
-  const entry = document.getElementById('entry'), lines = document.getElementById('lines');
+  const st = document.getElementById('status'), on = document.getElementById('online');
   try {
     const s = await (await fetch('https://api.mcstatus.io/v2/status/java/' + HOST, { cache: 'no-store' })).json();
     const sleeping = !s.online || /offline|sleep/i.test((s.version?.name_clean || '') + ' ' + (s.motd?.clean || ''));
-    entry.className = sleeping ? 'off' : 'on';
-    if (!sleeping && s.motd?.html) document.getElementById('motd').innerHTML = s.motd.html.split('\n')[0];
-    const on = sleeping ? 0 : (s.players?.online ?? 0);
-    document.getElementById('cnt').textContent = `${on}/${s.players?.max ?? 20}`;
+    st.className = sleeping ? 'off' : 'on';
     const names = sleeping ? [] : (s.players?.list || []).map((p) => p.name_clean || p.name_raw);
-    lines.innerHTML = sleeping ? '<div class="line"><span class="g">Server startet gleich …</span></div>'
-      : names.length ? names.slice(0, 7).map((n) => `<div class="line"><span class="y">${esc(n)}</span> ist dabei</div>`).join('')
-      : '<div class="line"><span class="g">Noch frei – sei der Erste!</span></div>';
-  } catch {
-    entry.className = '';
-    lines.innerHTML = '<div class="line"><span class="g">Status gerade nicht abrufbar</span></div>';
-  }
+    document.getElementById('cnt').textContent = sleeping ? 'startet …' : `${s.players?.online ?? 0}/${s.players?.max ?? 20}`;
+    on.innerHTML = names.slice(0, 8).map((n) => `<span class="line"><span class="y">${esc(n)}</span></span>`).join('');
+    if (known) for (const n of names) if (!known.has(n)) { toast(n); break; }
+    known = new Set(names);
+  } catch { st.className = ''; document.getElementById('cnt').textContent = '…'; }
 }
-check(); setInterval(check, 30000);
+check(); setInterval(check, 20000);
 </script>
 </body>
 </html>
