@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Meme City – Mitspielen</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* Overlay fuer den Mitspiel-Stream auf dem Aternos-Server (1080 x 1920, transparent) */
+  :root { --gold: #ffc93c; --pink: #ff3d7f; --mint: #3df5b0; --ink: #0b1020; --panel: rgba(12, 14, 32, 0.86); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: 'Baloo 2', sans-serif; color: #fff; }
+  .panel { position: absolute; background: var(--panel); border: 3px solid rgba(255,255,255,.12); border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  #join { left: 40px; right: 40px; top: 300px; padding: 18px 26px 22px; text-align: center; border-color: var(--mint); }
+  #join .t { font-size: 38px; font-weight: 800; color: var(--mint); letter-spacing: 2px; }
+  #join .ip { font-size: 76px; font-weight: 800; color: var(--gold); line-height: 1.05; margin: 4px 0 6px; text-shadow: 0 4px 0 #000; }
+  #join .ver { display: inline-block; font-size: 30px; font-weight: 800; background: rgba(255,255,255,.12); border-radius: 14px; padding: 2px 16px; }
+  #how { left: 40px; width: 470px; top: 560px; padding: 16px 22px; }
+  #how .t { font-size: 28px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+  #how ol { margin: 0; padding-left: 34px; font-size: 26px; font-weight: 600; line-height: 1.35; }
+  #status { right: 40px; width: 430px; top: 560px; padding: 16px 22px; }
+  #status .t { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 800; }
+  #status .dot { width: 18px; height: 18px; border-radius: 50%; background: #888; }
+  #status.on .dot { background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+  #status.off .dot { background: var(--pink); }
+  #status .n { font-size: 56px; font-weight: 800; color: var(--gold); line-height: 1; margin: 6px 0 4px; }
+  #status .n small { font-size: 28px; color: #cfd3ff; }
+  #status ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 24px; font-weight: 600; max-height: 180px; overflow: hidden; }
+  #status li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status li::before { content: '▸ '; color: var(--mint); }
+</style>
+</head>
+<body>
+  <div id="join" class="panel">
+    <div class="t">⛏️ SPIEL MIT UNS!</div>
+    <div class="ip" id="ip">MEMEcity.aternos.me</div>
+    <span class="ver" id="ver">Minecraft Java 1.15.2 und neuer</span>
+  </div>
+  <div id="how" class="panel">
+    <div class="t">SO KOMMST DU REIN</div>
+    <ol>
+      <li>Minecraft Java starten</li>
+      <li>Mehrspieler → Server hinzufügen</li>
+      <li>Adresse oben eintippen</li>
+      <li>Beitreten – wir warten!</li>
+    </ol>
+  </div>
+  <div id="status" class="panel">
+    <div class="t"><span class="dot"></span><span id="stt">Server wird geprüft …</span></div>
+    <div class="n" id="num">– <small>online</small></div>
+    <ul id="list"></ul>
+  </div>
+<script>
+const HOST = 'memecity.aternos.me';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function check() {
+  const el = document.getElementById('status');
+  try {
+    const r = await fetch('https://api.mcstatus.io/v2/status/java/' + HOST, { cache: 'no-store' });
+    const s = await r.json();
+    // Aternos meldet sich auch im Schlaf als "online", dann aber mit Version/Motd "Offline"
+    const sleeping = !s.online || /offline|schläft|sleep/i.test((s.version?.name_clean || '') + ' ' + (s.motd?.clean || ''));
+    el.className = 'panel ' + (sleeping ? 'off' : 'on');
+    document.getElementById('stt').textContent = sleeping ? 'Server startet gleich …' : 'Server ist online';
+    const on = sleeping ? 0 : (s.players?.online ?? 0), max = s.players?.max ?? 0;
+    document.getElementById('num').innerHTML = `${on} <small>/ ${max || '–'} online</small>`;
+    document.getElementById('list').innerHTML = (sleeping ? [] : (s.players?.list || [])).slice(0, 6).map((p) => `<li>${esc(p.name_clean || p.name_raw)}</li>`).join('');
+  } catch {
+    el.className = 'panel';
+    document.getElementById('stt').textContent = 'Status gerade nicht abrufbar';
+  }
+}
+check(); setInterval(check, 30000);
+</script>
+</body>
+</html>
