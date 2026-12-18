@@ -106,7 +106,10 @@ tiktok.onStatus = (s) => broadcast({ type: 'tiktok', status: s });
 // Larsens Mikro: die Figur im Overlay bewegt sich, wenn er spricht
 const mic = new Mic({ device: config.micDevice, threshold: config.micThreshold ?? -40, log, onLevel: (l) => broadcast({ type: 'mic', asMayor: !!config.micToMayor, ...l }) });
 // Larsens Saetze spricht der Buergermeister mit seiner Stimme nach (in LIVE Studio das echte Mikro stumm schalten)
-if (config.micToMayor) new VoiceToMayor({ minConfidence: config.micMinConfidence ?? 0.35, log, onText: (t) => { if (speech.speaking || Date.now() - (speech.lastEnd || 0) < 1500) return; game.duringChat(() => speech.say(t, true)); } }); // nicht sich selbst aus den Lautsprechern nachsprechen
+const mayorEcho = (t) => { if (speech.speaking || Date.now() - (speech.lastEnd || 0) < 1500) return; log('[Stimme-Mikro] ' + t); game.duringChat(() => speech.say(t, true)); };
+// Spracherkennung ueber Chrome (public/stimme.html) – deutlich besser als die Windows-Erkennung
+app.post('/api/stimme', (req, res) => { const ip = req.socket.remoteAddress || ''; if (!/127\.0\.0\.1|::1/.test(ip)) return res.status(403).end(); mayorEcho(String(req.body.text || '').slice(0, 300)); res.json({ ok: true }); });
+if (config.micToMayor === 'windows') new VoiceToMayor({ minConfidence: config.micMinConfidence ?? 0.35, log, onText: (t) => { if (speech.speaking || Date.now() - (speech.lastEnd || 0) < 1500) return; game.duringChat(() => speech.say(t, true)); } }); // nicht sich selbst aus den Lautsprechern nachsprechen
 
 const VERSION = String(Date.now()); // aendert sich bei jedem Neustart -> Overlay laedt sich selbst neu
 wss.on('connection', (ws) => {
