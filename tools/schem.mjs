@@ -141,6 +141,34 @@ export function ladeSchem(datei) {
   return { W, H, L, namen, ids, at, roh: s };
 }
 
+// ---------- Konsolenbefehle (Bauen direkt ueber die Aternos-Konsole) ----------
+// Wandelt eine .schem in fill-Befehle um, die in der Welt des Spielers ausgefuehrt werden.
+// Ursprung (Ecke vorne links unten des Baus) landet auf ox,oy,oz. Reihenfolge: Luft, feste Bloecke, angehaengte Bloecke.
+const ANGEHAENGT = /door|ladder|lantern|torch|carpet|_bed|poppy|dandelion|tulip|orchid|allium|bluet|daisy|cornflower|lily|sapling|trapdoor|button|lever|sign|banner|rail|pressure_plate|flower_pot|potted|vine|bell|campfire|snow\b|grass_path/;
+export function konsolenBefehle(datei, ox, oy, oz, spieler = 'Larscraft17') {
+  const s = ladeSchem(datei);
+  const runden = [[], [], []];
+  // je Schicht gierig zu Rechtecken zusammenfassen (weniger Befehle)
+  for (let y = 0; y < s.H; y++) {
+    const fertig = new Uint8Array(s.W * s.L);
+    for (let z = 0; z < s.L; z++) for (let x = 0; x < s.W; x++) {
+      if (fertig[z * s.W + x]) continue;
+      const n = s.at(x, y, z);
+      let ex = x; while (ex + 1 < s.W && !fertig[z * s.W + ex + 1] && s.at(ex + 1, y, z) === n) ex++;
+      let ez = z;
+      outer: while (ez + 1 < s.L) {
+        for (let xx = x; xx <= ex; xx++) if (fertig[(ez + 1) * s.W + xx] || s.at(xx, y, ez + 1) !== n) break outer;
+        ez++;
+      }
+      for (let zz = z; zz <= ez; zz++) for (let xx = x; xx <= ex; xx++) fertig[zz * s.W + xx] = 1;
+      // Luft nur oberhalb der untersten Schicht, damit Gelaende darunter bleibt
+      const stufe = n === 'minecraft:air' ? (y === 0 ? -1 : 0) : ANGEHAENGT.test(n) ? 2 : 1;
+      if (stufe >= 0) runden[stufe].push([ox + x, oy + y, oz + z, ox + ex, oy + y, oz + ez, n.replace('minecraft:', '')]);
+    }
+  }
+  return runden.flat().map(([a, b, c, d, e, f, n]) => `execute at ${spieler} run fill ${a} ${b} ${c} ${d} ${e} ${f} ${n}`);
+}
+
 // ---------- Vorschau (PNG) ----------
 const FARBEN = [
   [/glass/, [170, 210, 230]], [/water/, [60, 90, 200]], [/lava|campfire/, [230, 110, 30]],
@@ -219,6 +247,12 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || proc
     for (const [n, c] of [...zahl].sort((a, b) => b[1] - a[1])) if (n !== 'minecraft:air') console.log(String(c).padStart(6), n);
   } else if (cmd === '--vorschau' && datei) {
     console.log(vorschau(datei, aus || datei.replace(/\.schem$/, '-vorschau.png')));
+  } else if (cmd === '--befehle' && datei) {
+    const [ox, oy, oz] = process.argv.slice(4, 7).map(Number);
+    const liste = konsolenBefehle(datei, ox, oy, oz, process.argv[7]);
+    const ziel = datei.replace(/\.schem$/, '-befehle.json');
+    fs.writeFileSync(ziel, JSON.stringify(liste));
+    console.log(liste.length + ' Befehle -> ' + ziel);
   } else if (cmd) {
     console.log('Nutzung: node tools/schem.mjs --pruefen|--vorschau datei.schem');
   }
